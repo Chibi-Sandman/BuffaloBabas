@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BuffaloBabas Meetup Availability (Dec 2026 – Jan 2027)</title>
+  <style>
+    :root {
+      --pine: #164230;
+      --pine-dark: #0d291e;
+      --berry: #b8292f;
+      --cream: #f8faf9;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #52606d;
+      --border: #d9e2ec;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--pine-dark);
+      color: var(--text);
+      padding: 24px 16px 48px;
+      overflow-x: hidden;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.8rem;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    header p {
+      margin: 0;
+      color: #d9e8e0;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 1. Name & Emoji Entry */
+    .name-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .name-group {
+      flex: 1 1 240px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--pine);
+      font-size: 0.95rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--pine);
+    }
+
+    .emoji-section {
+      margin-top: 14px;
+    }
+
+    .emoji-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .emoji-btn {
+      width: 42px;
+      height: 42px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .emoji-btn:hover {
+      border-color: var(--pine);
+      transform: translateY(-1px);
+    }
+
+    .emoji-btn.active {
+      border-color: var(--pine);
+      background: #e6f4ee;
+      box-shadow: 0 0 0 2px rgba(22, 66, 48, 0.15);
+    }
+
+    .btn-primary {
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      background: var(--pine);
+      color: #fff;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: #103224;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .helper-text {
+      margin: 12px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .save-feedback {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #e6f4ee;
+      color: var(--pine);
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .save-feedback.show {
+      opacity: 1;
+    }
+
+    /* 2. Calendars */
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .month-box {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .month-title {
+      text-align: center;
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: var(--berry);
+    }
+
+    .weekdays, .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .weekdays div {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+
+    .day-btn {
+      min-height: 54px;
+      padding: 4px 2px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .day-btn:hover {
+      border-color: var(--pine);
+    }
+
+    .day-btn.selected {
+      background: var(--pine);
+      border-color: var(--pine);
+      color: #fff;
+    }
+
+    .day-emojis {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1px;
+      margin-top: 3px;
+      font-size: 0.78rem;
+      line-height: 1.1;
+    }
+
+    /* 3. Results */
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .results-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--pine);
+    }
+
+    .result-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: var(--cream);
+    }
+
+    .result-row.best {
+      border-color: #d4a338;
+      background: #fffbeb;
+    }
+
+    .date-label {
+      font-weight: 700;
+      color: var(--pine);
+    }
+
+    .count-pill {
+      background: var(--berry);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-left: 8px;
+    }
+
+    .names-list {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="container">
+    <header>
+      <h1>🦬 BuffaloBabas Availability</h1>
+      <p>December 1, 2026 – January 31, 2027</p>
+    </header>
+
+    <!-- 1. NAME & EMOJI ENTRY -->
+    <div class="card">
+      <div class="name-row">
+        <div class="name-group">
+          <label for="person-name">Your Name</label>
+          <input type="text" id="person-name" placeholder="Enter your name..." maxlength="40" />
+        </div>
+        <button type="button" class="btn-primary" id="save-btn">Save Selections</button>
+      </div>
+
+      <div class="emoji-section">
+        <label>Pick Your Icon</label>
+        <div class="emoji-picker" id="emoji-picker"></div>
+      </div>
+
+      <p class="helper-text" id="status-text">Connecting to live group calendar...</p>
+      <div class="save-feedback" id="save-feedback"></div>
+    </div>
+
+    <!-- 2. CALENDAR SELECTION -->
+    <div class="card">
+      <div class="months-grid" id="calendars"></div>
+    </div>
+
+    <!-- 3. RESULTS BELOW -->
+    <div class="card">
+      <div class="results-header">
+        <h2>Best Days to Meet</h2>
+        <span id="total-people" style="font-size:0.9rem
